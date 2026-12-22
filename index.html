@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TanyaAja: AI Asisten</title>
-<meta name="claude:search" content="TanyaAja adalah AI asisten berbahasa Indonesia. Pengguna mengetik pertanyaan dan menerima jawaban dalam bentuk percakapan. Halaman ini juga memuat kolom nama dan NIM untuk dokumentasi tugas dalam bentuk PDF.">
+<title>Can.I.Ask: AI Asisten</title>
+<meta name="claude:search" content="Can.I.Ask adalah AI asisten berbahasa Indonesia. Pengguna mengetik pertanyaan dan menerima jawaban dalam bentuk percakapan.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#eef3f2;--card:#fff;--ink:#132a2a;--soft:#55706e;--accent:#0b6e69;--on:#fff;--mine:#ffe08a;--mineink:#2b2200;--line:#c9d8d6;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -15,9 +15,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta 
 main{max-width:44rem;margin:auto;padding:1.25rem}
 h1{margin:0;font-size:2rem;font-weight:800;color:var(--accent)}
 p{margin:.25rem 0}.soft{color:var(--soft)}
-.id{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
-input,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:.6rem;background:var(--card);padding:.6rem .8rem}
-.id input{flex:1;min-width:10rem}
+#status{margin-top:1rem}
+textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:.6rem;background:var(--card);padding:.6rem .8rem}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem 1rem;margin:.75rem 0;border-radius:1rem;background:var(--card);border:1px solid var(--line)}
 .msg b{display:block;font-size:.8rem}
 .me{margin-left:12%;background:var(--mine);color:var(--mineink);border-color:transparent}
@@ -30,9 +29,8 @@ button:disabled{opacity:.5}
 </head>
 <body>
 <main>
-<h1>TanyaAja</h1>
-<p class="soft">AI Asisten untuk membantu menjawab pertanyaan Anda. Dibuat dengan vibe coding bersama AI.</p>
-<div class="id"><input id="nama" placeholder="Nama" aria-label="Nama"><input id="nim" placeholder="NIM / Kelas" aria-label="NIM atau kelas"></div>
+<h1>Can.I.Ask</h1>
+<p class="soft">AI Asisten untuk membantu menjawab pertanyaan Anda.</p>
 <div id="log" aria-live="polite"></div>
 <p id="status" class="soft">Menyiapkan asisten…</p>
 <form id="f"><textarea id="q" rows="2" placeholder="Tulis pertanyaan Anda" aria-label="Pertanyaan"></textarea><button id="send" disabled>Kirim</button></form>
@@ -56,7 +54,7 @@ $('f').onsubmit=async e=>{
   if(!q||busy)return;
   busy=true;$('send').disabled=true;$('q').value='';
   bubble('Pengguna',q,true);
-  const out=bubble('TanyaAja','Sedang berpikir…');
+  const out=bubble('Can.I.Ask','Sedang berpikir…');
   try{
     const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[...history,{role:'user',text:q}]})});
     const data=await r.json();
