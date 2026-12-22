@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TanyaAja: AI Asisten</title>
+<meta name="claude:search" content="TanyaAja adalah AI asisten berbahasa Indonesia. Pengguna mengetik pertanyaan dan menerima jawaban dalam bentuk percakapan. Halaman ini juga memuat kolom nama dan NIM untuk dokumentasi tugas dalam bentuk PDF.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f2;--card:#fff;--ink:#132a2a;--soft:#55706e;--accent:#0b6e69;--on:#fff;--mine:#ffe08a;--mineink:#2b2200;--line:#c9d8d6;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c1c;--card:#182a2a;--ink:#e6f1ef;--soft:#9bb8b5;--accent:#5fd0c6;--on:#06201e;--mine:#5c4a0c;--mineink:#fff3c4;--line:#2f4644}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1c1c;--card:#182a2a;--ink:#e6f1ef;--soft:#9bb8b5;--accent:#5fd0c6;--on:#06201e;--mine:#5c4a0c;--mineink:#fff3c4;--line:#2f4644}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:44rem;margin:auto;padding:1.25rem}
+h1{margin:0;font-size:2rem;font-weight:800;color:var(--accent)}
+p{margin:.25rem 0}.soft{color:var(--soft)}
+.id{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+input,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:.6rem;background:var(--card);padding:.6rem .8rem}
+.id input{flex:1;min-width:10rem}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem 1rem;margin:.75rem 0;border-radius:1rem;background:var(--card);border:1px solid var(--line)}
+.msg b{display:block;font-size:.8rem}
+.me{margin-left:12%;background:var(--mine);color:var(--mineink);border-color:transparent}
+form{display:flex;gap:.5rem;margin-top:1rem}
+textarea{flex:1;min-width:0;resize:vertical}
+button{cursor:pointer;background:var(--accent);color:var(--on);font-weight:600;border:0}
+button:disabled{opacity:.5}
+@media print{:root{color-scheme:light;--bg:#fff!important;--card:#fff!important;--ink:#000!important;--soft:#333!important;--accent:#0b6e69!important;--mine:#fff1c2!important;--mineink:#000!important}form{display:none}.msg{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<h1>TanyaAja</h1>
+<p class="soft">AI Asisten untuk membantu menjawab pertanyaan Anda. Dibuat dengan vibe coding bersama AI.</p>
+<div class="id"><input id="nama" placeholder="Nama" aria-label="Nama"><input id="nim" placeholder="NIM / Kelas" aria-label="NIM atau kelas"></div>
+<div id="log" aria-live="polite"></div>
+<p id="status" class="soft">Menyiapkan asisten…</p>
+<form id="f"><textarea id="q" rows="2" placeholder="Tulis pertanyaan Anda" aria-label="Pertanyaan"></textarea><button id="send" disabled>Kirim</button></form>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const history=[];
+let busy=false;
+function bubble(who,text,me){
+  const d=document.createElement('div');d.className='msg'+(me?' me':'');
+  const b=document.createElement('b');
+  b.textContent=who+', '+new Date().toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+  const s=document.createElement('span');s.textContent=text;
+  d.append(b,s);$('log').append(d);return s;
+}
+$('send').disabled=false;
+$('status').textContent='Asisten siap. Silakan bertanya.';
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  const q=$('q').value.trim();
+  if(!q||busy)return;
+  busy=true;$('send').disabled=true;$('q').value='';
+  bubble('Pengguna',q,true);
+  const out=bubble('TanyaAja','Sedang berpikir…');
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[...history,{role:'user',text:q}]})});
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error);
+    out.textContent=data.text;
+    history.push({role:'user',text:q},{role:'model',text:data.text});
+    $('status').textContent='Asisten siap. Silakan bertanya.';
+  }catch(err){
+    out.textContent='Jawaban gagal dibuat.';
+    $('q').value=q;
+    $('status').textContent='Gagal: '+err.message;
+  }
+  busy=false;$('send').disabled=false;
+};
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}};
+</script>
+</body>
+</html>
