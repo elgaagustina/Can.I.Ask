@@ -1,2 +1,2 @@
-# TanyaAja_AI
-"Asisten AI cerdas yang siap membantu menjawab pertanyaan, menulis, dan menyelesaikan tugasmu lebih cepat"
+# Can.I.Ask
+"Belajar, ide kreatif, merangkum materi, bantu menulis, hingga obrolan ringan sehari-hari"
